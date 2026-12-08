@@ -27,3 +27,6 @@
 .review-edits { display: grid; gap: 14px; margin-top: 20px; }
 
 .plan-step ~ .button-stack { margin-top: 18px; }
+.plan-only { margin-top: 0; }
+.step-jump-label { display: block; margin-bottom: 18px; font-size: 12px; color: var(--muted); }
+.step-jump-label select { margin-top: 6px; }

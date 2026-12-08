@@ -1,6 +1,7 @@
 import { escapeHTML as e } from '../lib/format.js';
 export function Button({ label, href, action, value = '', variant = 'primary', disabled = false, extra = '' }) {
   const classes = `button button-${variant}`;
+  if (href && disabled) return `<button class="${classes}" type="button" disabled ${extra}>${e(label)}</button>`;
   if (href) return `<a class="${classes}" href="${e(href)}" ${extra}>${e(label)}</a>`;
   return `<button class="${classes}" type="button" ${action ? `data-action="${e(action)}" data-value="${e(value)}"` : ''} ${disabled ? 'disabled' : ''} ${extra}>${e(label)}</button>`;
 }

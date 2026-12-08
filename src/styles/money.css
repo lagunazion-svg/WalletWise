@@ -11,3 +11,17 @@
 .money-paid { font-size: 12px; color: var(--green); margin-top: 6px; }
 .money-success { padding: 16px; border: 1px solid var(--green); border-radius: 9px; background: var(--mint); margin-bottom: 16px; }
 .bottom-nav { grid-template-columns: repeat(5, 1fr); gap: 2px; padding-left: 6px; padding-right: 6px; }
+#payment-section { scroll-margin-top: 90px; }
+.money-expense.overdue { border-left: 4px solid #9b342c; }
+.bill-checkbox { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.bill-checkbox input { margin: 3px 0; }
+.bill-checkbox > span { display: grid; gap: 5px; }
+.bill-checkbox strong { white-space: normal; font-size: 16px; }
+.bill-copy { min-width: 0; }
+.bill-status { display: block; font-size: 12px; font-weight: 700; }
+.bill-status.overdue { color: #9b342c; }
+.bill-status.soon { color: #805c13; }
+.inline-actions { display: flex; gap: 8px; margin: 14px 0; }
+.inline-actions .button { min-height: 44px; padding: 9px; font-size: 12px; }
+.money-expense .text-button { font-size: 12px; text-align: left; }
+.money-section > .quiet { margin: 12px 0; }

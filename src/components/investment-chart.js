@@ -16,19 +16,20 @@ export function investmentChart(product, range = '3M') {
   const padding = Math.max((high - low) * 0.2, 1);
   const bottom = low - padding;
   const top = high + padding;
-  const points = values.map((value, index) => `${index / (values.length - 1) * 300},${140 - (value - bottom) / (top - bottom) * 120}`).join(' ');
+  const points = values.map((value, index) => `${54 + index / (values.length - 1) * 294},${140 - (value - bottom) / (top - bottom) * 120}`).join(' ');
   const start = new Date(Date.UTC(2026, 10 - months, 1)).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
   return `<section class="investment-chart" data-chart-product="${product.id}" aria-label="${e(product.name)} sample value chart">
     <p class="chart-label">Sample value per unit</p>
     <div class="chart-summary" aria-live="polite"><strong>${currency(last)}</strong><span>${change >= 0 ? '+' : ''}${change.toFixed(2)}% (${range})</span></div>
-    <svg viewBox="0 0 300 160" role="img" aria-label="Fictional monthly values from ${start} to Nov 2026, starting at ${currency(first)} and ending at ${currency(last)}. Range ${currency(low)} to ${currency(high)}.">
-      ${[20, 80, 140].map(y => `<line x1="0" y1="${y}" x2="300" y2="${y}" class="chart-grid" />`).join('')}
-      <polygon points="0,150 ${points} 300,150" class="chart-area" />
+    <svg viewBox="0 0 360 165" role="img" aria-label="Fictional monthly values from ${start} to Nov 2026, starting at ${currency(first)} and ending at ${currency(last)}. Range ${currency(low)} to ${currency(high)}.">
+      ${[20, 80, 140].map(y => `<line x1="54" y1="${y}" x2="348" y2="${y}" class="chart-grid" /><text x="48" y="${y + 4}" text-anchor="end" class="chart-axis">${currency(top - (y - 20) / 120 * (top - bottom))}</text>`).join('')}
+      <polygon points="54,150 ${points} 348,150" class="chart-area" />
       <polyline points="${points}" class="chart-line" />
     </svg>
     <div class="chart-dates"><span>${start}</span><span>Nov 2026</span></div>
     <div class="chart-ranges" role="group" aria-label="Chart time range">${Object.keys(ranges).map(label => `<button type="button" data-chart-range="${label}" aria-pressed="${label === range}">${label}</button>`).join('')}</div>
-    
+    <p class="chart-note">Fictional monthly prices, not live market data or a return forecast.</p>
+    <details><summary>View price data</summary><table class="price-data"><thead><tr><th>Month</th><th>Sample price</th></tr></thead><tbody>${values.map((value,index) => `<tr><td>${new Date(Date.UTC(2026,10-months+index,1)).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'})}</td><td>${currency(value)}</td></tr>`).join('')}</tbody></table></details>
   </section>`;
 }
 

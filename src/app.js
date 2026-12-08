@@ -1,3 +1,4 @@
+import { mountHelp } from './pages/help.js';
 import { mountExplore } from './pages/explore.js';
 import { mountCompare } from './pages/compare.js';
 import { mountPlan } from './pages/plan.js';
@@ -36,7 +37,7 @@ function render() {
   const hash = location.hash.slice(1) || '/';
   const [path, query = ''] = hash.split('?');
   const context = { container: main, path, params: new URLSearchParams(query), navigate, refreshNavigation };
-  const mount = path === '/' || path === '/money' ? mountMoney : path === '/explore' || path.startsWith('/product/') ? mountExplore : path === '/compare' || path === '/compare/scenario' ? mountCompare : path === '/plan' || path === '/plan/review' ? mountPlan : path === '/saved' ? mountSaved : null;
+  const mount = path === '/' || path === '/money' ? mountMoney : path === '/explore' || path.startsWith('/product/') ? mountExplore : path === '/compare' || path === '/compare/scenario' ? mountCompare : path === '/plan' || path === '/plan/review' ? mountPlan : path === '/saved' ? mountSaved : path === '/help' ? mountHelp : null;
   if (mount) cleanup = mount(context) || (() => {});
   else main.innerHTML = pageHeading('That page is unavailable', 'Return to Explore to find your next step.') + Button({ label: 'Back to Explore', href: '#/explore' });
   refreshNavigation();
@@ -46,6 +47,7 @@ function render() {
   main.focus({ preventScroll: true });
 }
 document.getElementById('back-button').addEventListener('click', () => {
+  if (currentRoute().split('?')[0] === '/plan' && document.getElementById('plan-form')) { window.dispatchEvent(new Event('walletwise:plan-back')); return; }
   if (routeHistoryIndex > 0) window.history.back();
   else navigate('/');
 });

@@ -1,50 +1,42 @@
-import { investmentChart, bindInvestmentCharts } from '../components/investment-chart.js';
-// Compare owner: selected options, comparison criteria and balance scenarios.
 import { getProduct } from '../lib/products.js';
 import { getState, toggleSelected, updateState } from '../lib/store.js';
-import { costSummary, startingCost, currency, monthlyInterest, escapeHTML as e } from '../lib/format.js';
+import { currency, monthlyInterest, monthlyPlanningCost, escapeHTML as e, isMoneyAmount } from '../lib/format.js';
 import { Button, pageHeading, demoNote, bindActions, toast } from '../components/ui.js';
-export function mountCompare(context) {
-  const { container, path, navigate, refreshNavigation } = context;
+import { financialHelp } from '../components/financial-help.js';
+export function mountCompare({ container, path, navigate, refreshNavigation }) {
   let amount = 500;
-  const cleanup = bindActions(container, {
-    remove: id => { toggleSelected(id); render(); refreshNavigation(); },
-    clear: () => { updateState({ selected: [] }); render(); refreshNavigation(); toast('Comparison cleared.'); },
-    plan: () => {
-      const state = getState();
-      const draft = state.draft || {};
-      // Offer the shortlist, but leave the final choice to the user.
-      updateState({ draft: { ...draft, shortlist: [...state.selected] } }); navigate('/plan');
-    }
-  });
   function render() {
     const products = getState().selected.map(getProduct);
     if (products.length < 2) {
-      container.innerHTML = pageHeading('Choose at least two options', 'Compare the same criteria before deciding what fits.') + `<div class="empty-state"><h2>${products.length ? 'One option selected' : 'Your comparison is empty'}</h2><p>${products.length ? `${e(products[0].name)} is ready. Add another option in the same category.` : 'Explore a category, then add two or three options to compare.'}</p>${Button({ label: 'Choose options', href: `#/explore?category=${encodeURIComponent(products[0]?.cat || 'Credit cards')}` })}${Button({ label: 'Clear comparison', action: 'clear', variant: 'text', disabled: products.length === 0 })}</div>${demoNote()}`;
-      return;
+      const category = products[0]?.cat || getState().browse.category || 'Credit cards';
+      container.innerHTML = pageHeading('Compare', 'Select two or more options from one category.') + `<div class="empty-state"><h2>${products.length ? 'One option selected' : 'No options selected'}</h2><p>${products.length ? `${e(products[0].name)} is selected.` : `Return to ${e(category.toLowerCase())} to choose options.`}</p>${Button({ label: 'Choose options', href: `#/explore?category=${encodeURIComponent(category)}` })}</div>${demoNote()}`; refreshNavigation(); return;
     }
-    const isScenario = path === '/compare/scenario';
-    const cards = products[0].cat === 'Credit cards';
-    container.innerHTML = pageHeading(isScenario ? 'What if I carry a balance?' : 'See the trade-offs', isScenario ? 'Try an amount and compare the approximate cost for one month.' : 'Same criteria, different compromises.') + `
-      ${isScenario ? '<div class="field"><label for="balance">Balance carried for one month ($)</label><input id="balance" type="number" min="0" max="100000" step="0.01" inputmode="decimal" value="500" aria-describedby="scenario-formula balance-error"><p id="balance-error" class="field-error" role="alert"></p></div>' : ''}
-      <div class="card-stack comparison-cards">${products.map(product => `<article class="card compare-card"><h2>${e(product.name)}</h2>${investmentChart(product)}<p>${e(costSummary(product))}<br>${e(startingCost(product))}</p>${isScenario ? `<p class="interest-metric" id="interest-${product.id}"></p>` : `<dl class="comparison-facts"><div><dt>Why consider it</dt><dd>${e(product.pro)}</dd></div><div><dt>What to watch</dt><dd>${e(product.con)}</dd></div><div><dt>Requirements</dt><dd>${e(product.req)}</dd></div></dl><div class="card-links"><a href="#/product/${product.id}">Details</a><button type="button" class="text-button" data-action="remove" data-value="${product.id}" aria-label="Remove ${e(product.name)} from comparison">Remove</button></div>`}</article>`).join('')}</div>
-      ${isScenario ? '<p class="quiet" id="scenario-formula">Balance × APR ÷ 12. Assumes a constant balance, no new purchases or daily compounding. Annual fees are separate. Actual statement interest differs.</p>' : '<p class="comparison-explainer">A lower ongoing cost may come with different requirements. Consider the starting amount and access to your money as well as the headline rate.</p>'}
-      <div class="button-stack">${cards && !isScenario ? Button({ label: 'Try a balance scenario', href: '#/compare/scenario' }) : ''}${Button({ label: 'Use in a decision plan', action: 'plan', variant: isScenario || !cards ? 'primary' : 'secondary' })}${Button({ label: isScenario ? 'Back to comparison' : 'Change options', href: isScenario ? '#/compare' : `#/explore?category=${encodeURIComponent(products[0].cat)}`, variant: 'secondary' })}${Button({ label: 'Clear comparison', action: 'clear', variant: 'text' })}</div>${demoNote()}`;
-    if (isScenario) {
-      if (!cards) { navigate('/compare'); return; }
-      const balance = container.querySelector('#balance');
-      const update = () => {
-        const invalid = balance.value.trim() === '' || !balance.validity.valid || !Number.isFinite(balance.valueAsNumber);
-        const error = container.querySelector('#balance-error');
-        error.textContent = invalid ? 'Enter a balance between $0 and $100,000.' : '';
-        balance.setAttribute('aria-invalid', String(invalid));
-        for (const product of products) container.querySelector(`#interest-${product.id}`).innerHTML = invalid ? '<span class="muted">Enter a valid balance</span>' : `<strong>${currency(monthlyInterest(balance.valueAsNumber, product.apr))}</strong><span>estimated interest for one month</span>`;
-      };
-      balance.value = String(amount);
-      balance.addEventListener('input', () => { amount = balance.valueAsNumber; update(); }); update();
+    const category = products[0].cat, cards = category === 'Credit cards', investing = category === 'Investing';
+    const scenario = path === '/compare/scenario';
+    if (scenario && !cards) { navigate('/compare'); return; }
+    const rows = cards ? [ ['Annual fee', p => currency(p.fee)], ['APR (yearly)', p => `${p.apr}%`], ['Security deposit', p => currency(p.deposit)], ['Requirements', p => p.req] ] : investing ? [['Yearly fund expense', p => `${p.fee}%`], ['Starting amount', p => currency(p.min)], ['Risk', p => p.risk], ['What to watch', p => p.con]] : [['Monthly fee', p => currency(p.fee)], ['Variable APY', p => `${p.apy}%`], ['Opening deposit', p => currency(p.min)], ['What to watch', p => p.con]];
+    container.innerHTML = pageHeading(scenario ? 'Compare monthly costs' : 'Compare', `${category} · ${products.length} options, aligned by the same criteria.`) + financialHelp(category) + `<p class="quiet">Read across each row. ${products.length > 2 ? 'Swipe the table horizontally to see every option; the criteria stay visible.' : 'Swipe horizontally if needed to keep both options in view.'}</p>
+      <div class="comparison-table-wrap" role="region" aria-label="${e(category)} comparison" tabindex="0"><table class="comparison-table" style="--columns:${products.length}"><caption class="sr-only">${e(category)} comparison</caption><thead><tr><th scope="col">Criteria</th>${products.map(p => `<th scope="col"><a href="#/product/${p.id}?from=compare">${e(p.name)}</a><button class="text-button" type="button" data-action="remove" data-value="${p.id}" aria-label="Remove ${e(p.name)} from compare">Remove</button></th>`).join('')}</tr></thead><tbody>${rows.map(([label, value]) => `<tr><th scope="row">${label}</th>${products.map(p => `<td>${e(value(p))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      ${cards ? `<p class="comparison-explainer">Lowest annual fee: ${e(products.filter(p => p.fee === Math.min(...products.map(x => x.fee))).map(p => p.name).join(', '))}. Lowest APR: ${e(products.filter(p => p.apr === Math.min(...products.map(x => x.apr))).map(p => p.name).join(', '))}. These are different trade-offs, not an approval or suitability recommendation.</p>` : ''}
+      ${scenario ? `<section class="highlight"><label for="balance">Balance carried for one month ($)</label><input id="balance" type="text" inputmode="decimal" maxlength="16" value="${amount}" aria-describedby="balance-error scenario-formula"><p id="balance-error" class="field-error" role="alert"></p><div id="scenario-results"></div></section><p class="quiet" id="scenario-formula">Monthly interest estimate = balance × APR ÷ 12. The annual fee is shown separately and also divided by 12 for a monthly planning comparison. That fee allocation is not a monthly charge. Totals use unrounded estimates; displayed parts may differ by a cent due to rounding. No daily compounding, grace period or new purchases are modeled.</p>` : ''}
+      <div class="button-stack">${cards && !scenario ? Button({ label: 'Compare a balance scenario', href: '#/compare/scenario' }) : ''}${investing ? Button({ label: 'Review an investment and practice buying', href: `#/product/${products[0].id}?from=compare` }) : ''}${Button({ label: 'Use shortlist in a decision plan', action: 'plan', variant: 'secondary' })}${Button({ label: scenario ? 'Back to Compare' : 'Change selection', href: scenario ? '#/compare' : `#/explore?category=${encodeURIComponent(category)}`, variant: 'secondary' })}${Button({ label: 'Clear comparison', action: 'clear', variant: 'text' })}</div>${demoNote()}`;
+    if (scenario) {
+      const input = container.querySelector('#balance');
+      const calculate = () => {
+        const valid = isMoneyAmount(input.value) && Number(input.value) <= 100000;
+        input.setAttribute('aria-invalid', String(!valid));
+        container.querySelector('#balance-error').textContent = valid ? '' : 'Enter $0 to $100,000 using at most two decimal places.';
+        container.querySelector('#scenario-results').innerHTML = valid ? products.map(p => {
+          const interest = monthlyInterest(Number(input.value), p.apr), fee = p.fee / 12;
+          return `<section class="scenario-result"><h2>${e(p.name)}</h2><dl><div><dt>Estimated monthly interest</dt><dd>${currency(interest)}</dd></div><div><dt>Annual fee (billed yearly)</dt><dd>${currency(p.fee)}</dd></div><div><dt>Annual fee ÷ 12</dt><dd>${currency(fee)}</dd></div><div><dt>Combined monthly planning cost</dt><dd><strong>${currency(monthlyPlanningCost(Number(input.value), p.apr, p.fee))}</strong></dd></div></dl></section>`;
+        }).join('') : '';
+      }; input.addEventListener('input', () => { amount = Number(input.value); calculate(); }); calculate();
     }
     refreshNavigation();
   }
-  const cleanupCharts = bindInvestmentCharts(container);
-  render(); return () => { cleanup(); cleanupCharts(); };
+  const cleanup = bindActions(container, {
+    remove: id => { toggleSelected(id); render(); refreshNavigation(); },
+    clear: () => { updateState({ selected: [] }); render(); refreshNavigation(); toast('Comparison cleared.'); },
+    plan: () => { updateState({ draft: { ...(getState().draft || {}), shortlist: [...getState().selected] } }); navigate('/plan'); }
+  }); render(); return cleanup;
 }

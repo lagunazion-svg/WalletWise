@@ -1,119 +1,94 @@
 # Wallet Wise
 
-A working mobile-first implementation of the Bread Bros Wallet Wise Figma project. Built with HTML, CSS and JavaScript modules. No third-party JavaScript packages, accounts or API keys are required.
+A mobile-first classroom finance prototype built with HTML, CSS and JavaScript modules. No third-party JavaScript packages, account, password or API key is required. All products, rates, balances, bills and prices are fictional.
 
-- **Live app:** [Open Wallet Wise](https://lagunazion-svg.github.io/WalletWise/)
-- **Video demo:** [Watch the walkthrough](https://www.youtube.com/watch?v=PSNcaBd2T-Y)
+- Repository: https://github.com/lagunazion-svg/WalletWise
+- Published app: https://lagunazion-svg.github.io/WalletWise/
+- Previous walkthrough: https://www.youtube.com/watch?v=PSNcaBd2T-Y
 
-Wallet Wise helps users compare financial options, review a sample monthly budget, simulate expense payments, practice investing and build a personal decision plan.
+The DP6 changes are on `fix/dp6-heuristic-review`, based on main `f720df5`. The published app and previous video do not demonstrate this revision until it is merged/published and the video is refreshed.
 
-## Video demo
+## Run
 
-<div align="center">
-
-[![Watch the Wallet Wise demo](https://img.youtube.com/vi/PSNcaBd2T-Y/hqdefault.jpg)](https://www.youtube.com/watch?v=PSNcaBd2T-Y)
-
-</div>
-
-## Run it
-
-Install Node.js 20 or newer, then open a terminal in this folder:
+Use Node.js 20 or newer. In this folder:
 
 ```sh
 npm start
 ```
 
-Open **http://127.0.0.1:5173**. Stop with Ctrl+C. If that port is busy, use `npm start -- --port 5174`.
-
-Do not double-click `index.html`: browsers need an HTTP server to load JavaScript modules. You do not need `npm install` for this project because it has no package dependencies.
+Open http://127.0.0.1:5173. If busy, use `npm start -- --port 5174`. Stop with Ctrl+C. There is no build step and no need to run `npm install`. Do not double-click index.html: browser JavaScript modules require an HTTP server. The published app needs only a modern browser and JavaScript enabled.
 
 ```sh
 npm run check
 npm test
 ```
 
-The first command checks syntax, local imports and bundled assets. The tests cover interest calculations, selection rules, saved data, plan validation and escaping user content. On November 15, 2026, source checks passed and 9 of 10 tests passed. The existing near-term investment warning test fails because it expects no warning for a choice that currently produces one.
+December 7, 2026: source/import/asset checks passed for 22 JavaScript files, and all 21 tests passed. See TESTING.md for verification scope and docs/dp6-fixes.md for the refinement summary.
 
-## What works
+## Three main tasks
 
-### Money: accounts, budget and expenses
+1. **Compare cards:** Explore → Credit cards. Add Campus Flex and Sprout Starter, then Compare (2). Read annual fee, APR and security deposit in aligned rows. Open Compare a balance scenario. At $500, Sprout's monthly interest is $10.38; Campus's interest is $9.54 plus a $25 annual fee. The combined monthly planning estimate is $11.63 for Campus, calculated from unrounded inputs. Fee/12 is an allocation, not a monthly charge.
+2. **Review budget and pay bills:** Money shows three sample bank accounts, the November 2026 budget and six sample bills totaling $2,125. Choose individual whole bills or Select all unpaid, choose Everyday Checking, review the itemized confirmation and confirm simulated payments. Fresh checking changes from $3,200 to $1,075 when all six are paid. Each paid bill has its own Undo action.
+3. **Compare five investments and practice investing $5,000:** Explore → Investing → Compare all 5 options → Compare (5). Scroll the table horizontally as needed. Open Broad Market Index Fund, choose Dollars and enter 5000 (or Use max). Review the product, units, cost and remaining cash; confirm. Fresh practice cash becomes $0 and holdings become $5,000 (about 38.461538 units at the fixed $130 sample price). Undo last purchase restores cash.
 
-The home screen shows three sample accounts for fictional user Alex: Everyday Checking ($3,200), Emergency Savings ($5,000) and Spending Account ($180). The November 2026 budget allocates $4,200 of monthly income to $2,125 in listed expenses, $750 in everyday spending, $600 in savings and a $725 cushion.
+Use fresh demo data before rehearsing. Saved → Reset demo data clears all browser-local demo data after confirmation. Sample account settings can reset only bill payments; Practice settings can reset only practice investments.
 
-- Review six expenses, their due dates and paid/unpaid statuses.
-- Choose a funding account, review the total and confirm **Pay all 6 expenses** to simulate payment together.
-- See the account balance and expense statuses update, with insufficient-funds and duplicate-payment protection.
-- Use **Reset money demo** to restore balances and unpaid expenses.
+## UI behavior
 
-This budget uses fixed sample data; it is separate from the editable decision planner. Paying expenses does not transfer the planned savings allocation.
+### Money
+
+- Current bank balances are separate from unpaid bills and practice cash. The amount after all outstanding bills is shown explicitly.
+- Sample accounts: Everyday Checking $3,200; Emergency Savings $5,000; Spending Account $180.
+- Default budget: $4,200 income, $2,125 bills, $750 everyday spending, $600 savings and $725 left over. Edit income, spending and savings allocations; income must cover the listed allocations.
+- Unpaid bills have checkboxes, due dates and urgency. November 2026 dates are fixed; status uses the current date in Central Time. Old sample bills therefore become overdue.
+- Select any whole bills, inspect the total and balance after payment, then confirm. Insufficient accounts are disabled, and using emergency savings produces a warning.
+- Undo an individual bill without clearing other payments. Recent payment history is expandable.
+- Paid bills remain after unpaid bills for undo and accurate monthly budget totals; paying them does not remove their monthly cost or automatically move savings.
 
 ### Explore and Compare
 
-- Browse **11 fictional products**: three credit cards, three bank accounts and five investments.
-- Search by name or description, filter by no ongoing fee, and sort by fee or credit-card APR.
-- Read requirements, costs, risks, trade-offs and plain-language explanations; save options for later.
-- Compare up to **three products from the same category** side by side.
-- Change a carried credit-card balance to compare estimated monthly interest.
+- Eleven fictional products: three credit cards, three bank accounts and five investments.
+- Search, category-specific no-fee filters and fee/APR sorting. Fee sorting is disabled under the no-fee filter because all remaining fees tie.
+- Compact lists open full details, plain-language explanations, requirements and risks. Contextual financial definitions and Help are available.
+- Add/remove comparison selection; category, selected names and count appear in a sticky tray. At least two same-category products are required. All five investments can be compared together.
+- Comparison uses aligned criteria with a sticky first column and horizontally scrollable table. Details opened from Compare have a Back to Compare link.
+- The credit-card scenario shows interest, annual fee, fee/12 and combined monthly planning cost. It does not model daily compounding, grace periods, new purchases or approval.
+- Category, search/filter settings, selections and saved options persist in this browser.
 
-The investing options are Broad Market Index Fund, Managed Stock Mutual Fund, Government Bond, Individual Company Stock and Cryptocurrency. Comparing all five requires more than one group because of the three-option limit.
+### Practice investing
 
-### Paper investing
+- A separate fictional $5,000 starting balance; unrelated to the bank Emergency Savings balance.
+- Buy from investment details by dollars (up to two decimal places) or units (up to six). Live preview shows cost and remaining cash. Use max fills available dollars.
+- Review/confirm before spending; cancel leaves cash unchanged. An all-cash purchase has an explicit warning.
+- Portfolio shows holdings, units, fixed values and allocation bars on both Money and Investing.
+- Undo the most recent purchase or sell one entire holding after confirmation. Recent trade history is available. Practice reset requires confirmation.
+- Per-product entered amounts persist when leaving and returning before purchase.
+- Charts have dollar labels and an expandable monthly data table; ranges 1M, 3M, 6M, 1Y and ALL use fixed November 2024-November 2026 samples.
 
-- Start with one shared **$5,000 paper balance** across all five investments.
-- Buy by dollar amount or units, including fractional units, from investment listings or details.
-- See the remaining balance, total investment value, and units and value held in each option. Purchases exceeding the available paper balance are blocked.
-- Explore fictional price charts using **1M, 3M, 6M, 1Y and ALL** ranges.
-- Use **Reset paper investments** to clear holdings and restore $5,000 without clearing other app data.
+### Decide, Saved and Help
 
-Charts use fixed monthly sample values from November 2024 through November 2026. Purchases use the latest sample price; changing the chart range does not change the purchase price. Holdings do not gain or lose value over time, and selling is not implemented. The paper purchase form uses a $0.01 minimum rather than enforcing the fictional product minimums described in the catalog.
+- The ten-section decision planner is planning only: saving it does not buy investments or pay bills.
+- Jump directly between sections; final save validates all required sections. Review edits return directly to review. Top Back and form Back move to the preceding planner section.
+- Dollar fields reject excess precision; monthly commitment cannot exceed available money; reasoning requires 10-1,500 characters.
+- Drafts save locally. A saved plan opens by default when there is no draft. Creating a new plan is explicit, and replacing an existing saved plan asks for confirmation.
+- Saved manages products, drafts and the saved plan; destructive resets/discard require confirmation. Help contains the three-task quick start, glossary and recovery instructions.
 
-### Decision planner and Saved
+## Limitations
 
-- Build a plan through ten steps with a goal, priorities, available money, time horizon, product choices, monthly commitment, reasoning and next step.
-- Validate amounts and commitments and show warnings for potentially unsuitable choices.
-- Save and resume a draft, review and edit a saved plan, and print it.
-- Manage saved products, discard drafts and reset demo data from the Saved workspace.
-- Use touch controls, keyboard navigation, form labels and confirmation dialogs.
+No backend, login, real bank connection, live market data, actual payment, real investment transaction or cross-device synchronization. Storage is specific to the browser/device/origin; clearing it removes progress. If storage is unavailable, changes may not survive reload.
 
-## Try the three demo tasks
+The six bills and three bank accounts are fixed. Partial bill amounts, splitting a single bill across accounts, custom bill creation/edit/delete, background reminders and longitudinal budget tracking are not implemented. Different whole bills can use different accounts in separate batches.
 
-1. **Compare credit cards:** Open Explore → Credit cards, select Campus Flex and Sprout Starter, then choose **Compare selected**. Try a $500 balance scenario to compare estimated monthly interest.
-2. **Review a budget and pay expenses:** Open Money, review the accounts and suggested budget, choose Everyday Checking and pay all six expenses. Confirm **Simulate payments**; checking falls from $3,200 to $1,075.
-3. **Compare investments and invest $5,000:** Open Explore → Investing. Compare the five options in groups of up to three, then open Broad Market Index Fund. Set **Buy in** to Dollars, enter **5000** and choose **Buy with paper money**. With a fresh paper balance, available cash becomes $0 and the holding value becomes $5,000.
+Sample prices remain fixed; holdings do not grow over time. No taxes or transaction fees are modeled. Selling is whole-holding only; undo applies only to the latest purchase. Practice buying permits $0.01 even where catalog descriptions give larger example minimums. History stores up to 50 entries and displays the latest 10. Card recommendations are factual fee/APR comparisons, not personalized suitability judgments.
 
-Before repeating the walkthrough, reset the Money demo and paper investments and clear previous comparison selections when switching categories.
+## Dependencies and hosting
 
-## Data and limitations
+No runtime JavaScript framework or third-party package dependency. Native browser APIs include ES modules, localStorage, FormData, Intl and dialog. Node.js (https://nodejs.org/en/download) is used only for the local development server and checks. Its built-in test runner needs no additional package.
 
-Saved products, drafts, plans, simulated payments and paper holdings persist in this browser's local storage. Comparison selections clear when the app starts. Clearing browser data removes saved progress; if storage is unavailable, the app displays a warning and changes may not survive refresh. There is no backend, login, real account integration or cross-device synchronization.
+DM Sans is bundled locally under the SIL Open Font License: https://github.com/google/fonts/tree/main/ofl/dmsans . License: assets/FONT-LICENSE.txt. No network resources are needed after the static app loads.
 
-All financial products, rates, charts and account balances are fictional teaching examples. Payments and investments do not move real money. The monthly-interest scenario uses a simplified balance × APR ÷ 12 estimate.
+Static hosting requires index.html, src/ and assets/. Existing GitHub Pages workflow publishes the configured branch; changes on a review branch do not update the live site automatically. Design reference: https://www.figma.com/design/FBFMQlTTAN4YRduwmabAxM .
 
-## Structure
+## AI usage
 
-```text
-index.html                  App entry point
-src/app.js                  Hash routes and page lifecycle
-src/components/             Reusable UI and navigation
-src/lib/products.js         Fictional product catalog
-src/lib/store.js            Shared state and persistence
-src/lib/format.js           Display helpers and interest math
-src/lib/plan-model.js       Plan defaults, validation and warnings
-src/lib/money-demo.js       Sample accounts, budget and payment logic
-src/lib/investment-prices.js Fixed sample investment histories and prices
-src/pages/                  Money, Explore, Compare, Plan and Saved
-src/styles/                 Shared theme plus per-feature styles
-assets/                     Local DM Sans fonts and their license
-scripts/serve.mjs           Dependency-free local server
-scripts/check.mjs           Source/asset checks
-tests/core.test.js          Shared behavior tests
-```
-
-The DM Sans font is bundled under its SIL Open Font License in `assets/FONT-LICENSE.txt`. No other remote resources are needed at runtime. Design reference: [Bread Bros Wallet Wise Figma project](https://www.figma.com/design/FBFMQlTTAN4YRduwmabAxM).
-
-## Hosting
-
-The app is a static site with no build step. Its HTML, source modules, styles and assets can be served directly by GitHub Pages. Keep the published repository and Pages site available through the end of the semester for grading. Local storage is specific to the site's origin, so progress on localhost is separate from progress on the hosted app.
-
-# AI Usage
-We set up the boilerplate app with AI and used it for idea refinement.
+AI assisted the original boilerplate and idea refinement, and the DP6 feedback synthesis, implementation, documentation and developer checks. Team members should review the final code and describe their actual contributions accurately.

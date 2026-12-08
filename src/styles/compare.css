@@ -9,3 +9,14 @@
 .interest-metric strong { display: block; font-size: 28px; color: var(--ink); }
 .interest-metric span { font-size: 12px; }
 #scenario-formula { margin: 16px 0 20px; }
+.comparison-table-wrap { max-width: 100%; overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 10px; overscroll-behavior-inline: contain; }
+.comparison-table { width: 100%; min-width: calc(76px + var(--columns) * 108px); border-collapse: separate; border-spacing: 0; table-layout: fixed; background: white; }
+.comparison-table th, .comparison-table td { padding: 12px 8px; font-size: 13px; line-height: 1.45; vertical-align: top; text-align: left; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.comparison-table thead th { background: var(--mint); font-size: 14px; }
+.comparison-table th:first-child { position: sticky; left: 0; width: 76px; background: var(--paper); z-index: 1; font-size: 12px; }
+.comparison-table td { font-weight: 500; }
+.comparison-table thead th .text-button { display: block; font-size: 12px; }
+.scenario-result { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+.scenario-result dl { margin: 12px 0; }
+.scenario-result dl div { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0; font-size: 13px; }
+.scenario-result dd { margin: 0; font-size: 13px; white-space: nowrap; }

@@ -27,7 +27,7 @@ export function mountSaved({ container, navigate, refreshNavigation }) {
       updateState({ draft: null, draftStep: 0 }); render(); toast('Draft discarded.');
     },
     reset: async () => {
-      if (!await confirmAction('Reset this demo?', 'This clears the saved options, comparison, draft and plan from this browser.', 'Reset demo')) return;
+      if (!await confirmAction('Reset this demo?', 'This clears all demonstration data in this browser: saved options, comparison, draft, decision plan, budget changes, simulated bill payments, practice holdings and transaction history. Bank balances and practice cash return to their starting amounts.', 'Reset demo')) return;
       clearAll(); render(); toast('Demo reset.');
     }
   });

@@ -39,3 +39,30 @@ export function payAllExpenses(payments, accountId) {
   if (account.balance < total) return { error: 'This account has insufficient funds. Choose another account.' };
   return { payments: { ...snapshot.paid, ...Object.fromEntries(snapshot.unpaid.map(bill => [bill.id, accountId])) }, total, count: snapshot.unpaid.length };
 }
+
+// A bill is paid as a whole; selected bills can use different accounts in separate batches.
+export function paySelectedExpenses(payments, accountId, billIds) {
+  const snapshot = moneySnapshot(payments);
+  const account = snapshot.accounts.find(item => item.id === accountId);
+  if (!account) return { error: 'Choose a funding account.' };
+  const unique = [...new Set(billIds)];
+  if (!unique.length) return { error: 'Select at least one unpaid bill.' };
+  const bills = unique.map(id => snapshot.unpaid.find(bill => bill.id === id));
+  if (bills.some(bill => !bill)) return { error: 'One of the selected bills is already paid or unavailable. Review your selection.' };
+  const total = bills.reduce((sum, bill) => sum + bill.amount, 0);
+  if (account.balance < total) return { error: 'This account cannot cover the selected bills. Choose another account or fewer bills.' };
+  return { payments: { ...snapshot.paid, ...Object.fromEntries(unique.map(id => [id, accountId])) }, bills, total, count: bills.length };
+}
+export function undoBill(payments, billId) {
+  const paid = normalizePayments(payments);
+  if (!paid[billId]) return { error: 'This bill is not currently paid.' };
+  delete paid[billId]; return { payments: paid };
+}
+export function billStatus(bill, now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+  const part = type => parts.find(p => p.type === type).value;
+  const today = Date.UTC(Number(part('year')), Number(part('month')) - 1, Number(part('day')));
+  const day = Number(bill.due.match(/\d+/)[0]);
+  const days = Math.round((Date.UTC(2026, 10, day) - today) / 86400000);
+  return days < 0 ? { label: `Overdue · ${-days} day${days === -1 ? '' : 's'} late`, kind: 'overdue', days } : days === 0 ? { label: 'Due today', kind: 'soon', days } : { label: `Due in ${days} days`, kind: days <= 3 ? 'soon' : 'upcoming', days };
+}

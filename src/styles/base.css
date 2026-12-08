@@ -69,3 +69,19 @@ dialog p { margin: 14px 0 24px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
 @media print { html, .app-shell { background: white; } .app-shell { max-width: 100%; box-shadow: none; } .app-header { padding: 0; margin-bottom: 20px; } main { padding: 0; } .bottom-nav, .no-print, .toast, .skip-link, dialog { display: none !important; } .card { break-inside: avoid; } .notice { background: none; border: 1px solid var(--line); } body { padding: 24px; } }
 main:focus { outline: none; }
+/* DP6: consistent navigation, readable reviews and contextual help. */
+.app-header { position: sticky; top: 0; z-index: 6; padding: 12px 18px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.header-action:first-child { grid-column: 1; grid-row: 1; justify-self: start; }
+.header-action:last-child { grid-column: 3; grid-row: 1; }
+#dialog-message { white-space: pre-line; line-height: 1.6; max-height: 50dvh; overflow-y: auto; }
+.financial-help { margin: 14px 0; border-radius: 9px; padding: 12px 14px; background: var(--mint); }
+.financial-help summary { min-height: 28px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.financial-help dt { font-size: 14px; font-weight: 700; margin-top: 12px; }
+.financial-help dd { margin: 5px 0 0; font-size: 13px; }
+.destructive { color: #8c312a; margin-top: 12px; }
+.practice-settings { padding-top: 14px; margin-top: 16px; border-top: 1px solid var(--line); }
+.practice-settings summary { min-height: 44px; font-size: 13px; }
+.transaction-list { padding-left: 20px; display: grid; gap: 12px; margin: 12px 0; }
+.transaction-list li { font-size: 13px; line-height: 1.5; }
+.button-selected { background: white; border-color: var(--green); color: var(--green); }
+@media (max-width: 340px) { .app-header { padding: 10px 12px; } .brand { font-size: 18px; } }
