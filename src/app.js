@@ -44,6 +44,7 @@ function render() {
   if (!canPersist()) main.insertAdjacentHTML('afterbegin', '<p class="notice" role="status">Browser storage is unavailable. Your choices work for this session but may not survive a refresh.</p>');
   document.title = `${main.querySelector('h1')?.textContent.replace(/\n/g, ' ') || 'Explore'} · Wallet Wise`;
   window.scrollTo(0, 0);
+  main.scrollTo(0, 0);
   main.focus({ preventScroll: true });
 }
 document.getElementById('back-button').addEventListener('click', () => {

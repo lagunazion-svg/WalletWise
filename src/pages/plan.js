@@ -65,6 +65,7 @@ export function mountPlan({ container, path, navigate, refreshNavigation }) {
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
     refreshNavigation();
+    container.scrollTo(0, 0);
   }
   function goBack() { capture(); if (step === 0) { navigate(getState().plan ? '/plan/review' : '/money'); return; } step--; persistDraft(); render(); window.scrollTo(0,0); }
   window.addEventListener('walletwise:plan-back', goBack);
